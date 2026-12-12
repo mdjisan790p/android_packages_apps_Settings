@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xandroid_about_title" translatable="false">Xandroid</string>
+    <string name="xandroid_about_maintainer_name" translatable="false">Mr. Inosuke &amp; Miku</string>
+    <string name="xandroid_about_processor">Processor</string>
+    <string name="xandroid_about_display">Display</string>
+    <string name="xandroid_about_battery">Battery</string>
+    <string name="xandroid_about_camera">Camera</string>
+    <string name="xandroid_about_maintainer">Maintainer</string>
+    <string name="xandroid_about_security_patch">Android security update</string>
+    <string name="xandroid_about_kernel">Kernel</string>
+    <string name="xandroid_about_ram">RAM: %1$s (Active)</string>
+    <string name="xandroid_about_storage">ROM: %1$s / %2$s</string>
+</resources>

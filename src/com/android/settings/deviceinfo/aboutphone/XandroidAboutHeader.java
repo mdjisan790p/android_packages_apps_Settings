@@ -1,0 +1,285 @@
+/*
+ * Copyright (C) 2026 Xandroid Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.settings.deviceinfo.aboutphone;
+
+import android.app.ActivityManager;
+import android.content.Context;
+import android.graphics.Point;
+import android.graphics.Rect;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
+import android.os.Build;
+import android.os.Environment;
+import android.os.StatFs;
+import android.os.SystemProperties;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.text.format.Formatter;
+import android.util.Log;
+import android.view.Display;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import com.android.settings.R;
+import com.android.settingslib.DeviceInfoUtils;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Binds live device values into the Xandroid About header cards
+ * (res/layout/xandroid_about_header.xml). Every value is read from the
+ * device at runtime; only the ROM and maintainer names are fixed.
+ * Any value that cannot be read hides its row instead of showing a
+ * placeholder or a guessed number.
+ */
+public final class XandroidAboutHeader {
+
+    private static final String TAG = "XandroidAboutHeader";
+
+    private XandroidAboutHeader() {
+    }
+
+    public static void bind(Context context, View root) {
+        if (context == null || root == null) {
+            return;
+        }
+        bindDeviceCard(context, root);
+        bindHardwareCard(context, root);
+        bindSoftwareCard(context, root);
+    }
+
+    private static void bindDeviceCard(Context context, View root) {
+        String deviceName = Settings.Global.getString(context.getContentResolver(),
+                Settings.Global.DEVICE_NAME);
+        if (TextUtils.isEmpty(deviceName)) {
+            deviceName = Build.MODEL;
+        }
+        setText(root, R.id.xandroid_about_device_name, deviceName);
+        setText(root, R.id.xandroid_about_codename, "(" + Build.DEVICE + ")");
+
+        String version = SystemProperties.get("ro.xandroid.version", "");
+        String versionText = !TextUtils.isEmpty(version)
+                ? "v" + version
+                : Build.DISPLAY;
+        setText(root, R.id.xandroid_about_version, versionText);
+    }
+
+    private static void bindHardwareCard(Context context, View root) {
+        // Processor: SoC model from the device, with core count.
+        String soc = SystemProperties.get("ro.soc.model", "");
+        if (TextUtils.isEmpty(soc) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            soc = Build.SOC_MODEL;
+        }
+        if (TextUtils.isEmpty(soc)) {
+            soc = Build.HARDWARE;
+        }
+        int cores = Runtime.getRuntime().availableProcessors();
+        setText(root, R.id.xandroid_about_processor_value,
+                soc + " (" + cores + " cores)");
+
+        // Display: real resolution + highest supported refresh rate.
+        WindowManager wm = context.getSystemService(WindowManager.class);
+        Display display = wm != null ? wm.getDefaultDisplay() : null;
+        if (display != null) {
+            Point size = new Point();
+            display.getRealSize(size);
+            float maxRefresh = 0f;
+            for (Display.Mode mode : display.getSupportedModes()) {
+                maxRefresh = Math.max(maxRefresh, mode.getRefreshRate());
+            }
+            String displayText = size.x + " x " + size.y;
+            if (maxRefresh > 0) {
+                displayText += ", " + Math.round(maxRefresh) + " Hz";
+            }
+            setText(root, R.id.xandroid_about_display_value, displayText);
+        }
+
+        // Battery capacity from the vendor power profile; hide if unknown.
+        int batteryMah = getBatteryCapacityMah(context);
+        if (batteryMah > 0) {
+            setText(root, R.id.xandroid_about_battery_value, batteryMah + " mAh");
+        } else {
+            hide(root, R.id.xandroid_about_battery_label);
+            hide(root, R.id.xandroid_about_battery_value);
+        }
+
+        // Rear cameras: megapixels from sensor pixel array, largest first.
+        String cameraText = getRearCameraText(context);
+        if (!TextUtils.isEmpty(cameraText)) {
+            setText(root, R.id.xandroid_about_camera_value, cameraText);
+        } else {
+            hide(root, R.id.xandroid_about_camera_label);
+            hide(root, R.id.xandroid_about_camera_value);
+        }
+
+        // RAM: total + used bar.
+        ActivityManager am = context.getSystemService(ActivityManager.class);
+        if (am != null) {
+            ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(info);
+            if (info.totalMem > 0) {
+                long used = info.totalMem - info.availMem;
+                setText(root, R.id.xandroid_about_ram_value,
+                        context.getString(R.string.xandroid_about_ram,
+                                Formatter.formatFileSize(context, info.totalMem)));
+                setProgress(root, R.id.xandroid_about_ram_bar,
+                        (int) (used * 100 / info.totalMem));
+            }
+        }
+
+        // Storage: used / total on /data + bar.
+        try {
+            StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
+            long total = stat.getTotalBytes();
+            long free = stat.getAvailableBytes();
+            if (total > 0) {
+                long used = total - free;
+                setText(root, R.id.xandroid_about_storage_value,
+                        context.getString(R.string.xandroid_about_storage,
+                                Formatter.formatFileSize(context, used),
+                                Formatter.formatFileSize(context, total)));
+                setProgress(root, R.id.xandroid_about_storage_bar,
+                        (int) (used * 100 / total));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "storage read failed", e);
+        }
+    }
+
+    private static void bindSoftwareCard(Context context, View root) {
+        setText(root, R.id.xandroid_about_security_patch_value,
+                formatSecurityPatch(Build.VERSION.SECURITY_PATCH));
+        String kernel = null;
+        try {
+            kernel = DeviceInfoUtils.getFormattedKernelVersion(context);
+        } catch (Exception e) {
+            Log.w(TAG, "kernel version read failed", e);
+        }
+        if (TextUtils.isEmpty(kernel)) {
+            kernel = System.getProperty("os.version", "");
+        }
+        setText(root, R.id.xandroid_about_kernel_value, kernel);
+    }
+
+    private static String formatSecurityPatch(String patch) {
+        if (TextUtils.isEmpty(patch)) {
+            return "";
+        }
+        try {
+            Date date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(patch);
+            if (date != null) {
+                return new SimpleDateFormat("MMMM d, yyyy", Locale.getDefault())
+                        .format(date);
+            }
+        } catch (ParseException e) {
+            Log.w(TAG, "security patch parse failed: " + patch, e);
+        }
+        return patch;
+    }
+
+    private static int getBatteryCapacityMah(Context context) {
+        // com.android.internal.os.PowerProfile is not public API; Settings
+        // runs as a system app, reflection is the standard way ROMs read it.
+        try {
+            Class<?> clazz = Class.forName("com.android.internal.os.PowerProfile");
+            Constructor<?> ctor = clazz.getConstructor(Context.class);
+            Object profile = ctor.newInstance(context);
+            Method method = clazz.getMethod("getBatteryCapacity");
+            double capacity = (Double) method.invoke(profile);
+            return (int) Math.round(capacity);
+        } catch (Exception e) {
+            Log.w(TAG, "battery capacity read failed", e);
+            return 0;
+        }
+    }
+
+    private static String getRearCameraText(Context context) {
+        try {
+            CameraManager cm = context.getSystemService(CameraManager.class);
+            if (cm == null) {
+                return null;
+            }
+            List<Integer> megapixels = new ArrayList<>();
+            for (String id : cm.getCameraIdList()) {
+                CameraCharacteristics chars = cm.getCameraCharacteristics(id);
+                Integer facing = chars.get(CameraCharacteristics.LENS_FACING);
+                if (facing == null || facing != CameraCharacteristics.LENS_FACING_BACK) {
+                    continue;
+                }
+                Rect active = chars.get(
+                        CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+                if (active == null) {
+                    continue;
+                }
+                long pixels = (long) active.width() * active.height();
+                int mp = (int) Math.round(pixels / 1_000_000.0);
+                if (mp > 0) {
+                    megapixels.add(mp);
+                }
+            }
+            if (megapixels.isEmpty()) {
+                return null;
+            }
+            Collections.sort(megapixels, Collections.reverseOrder());
+            Set<Integer> unique = new LinkedHashSet<>(megapixels);
+            StringBuilder sb = new StringBuilder();
+            for (int mp : unique) {
+                if (sb.length() > 0) {
+                    sb.append('+');
+                }
+                sb.append(mp).append("MP");
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            Log.w(TAG, "camera read failed", e);
+            return null;
+        }
+    }
+
+    private static void setText(View root, int id, String text) {
+        TextView view = root.findViewById(id);
+        if (view != null) {
+            view.setText(text != null ? text : "");
+        }
+    }
+
+    private static void setProgress(View root, int id, int percent) {
+        ProgressBar bar = root.findViewById(id);
+        if (bar != null) {
+            bar.setProgress(Math.max(0, Math.min(100, percent)));
+        }
+    }
+
+    private static void hide(View root, int id) {
+        View view = root.findViewById(id);
+        if (view != null) {
+            view.setVisibility(View.GONE);
+        }
+    }
+}

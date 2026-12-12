@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Xandroid device art: rounded phone-ish panel, accent gradient, X mark. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="?android:attr/colorAccent"
+                android:startColor="#1B2A6B"
+                android:type="linear" />
+            <corners android:radius="18dp" />
+            <stroke
+                android:width="2dp"
+                android:color="?android:attr/textColorSecondary" />
+        </shape>
+    </item>
+    <item
+        android:bottom="46dp"
+        android:left="22dp"
+        android:right="22dp"
+        android:top="46dp">
+        <vector
+            android:width="40dp"
+            android:height="58dp"
+            android:viewportWidth="40"
+            android:viewportHeight="58">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M6,4 L14,4 L20,14 L26,4 L34,4 L24,22 L34,40 L26,40 L20,30 L14,40 L6,40 L16,22 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M12,48 L28,48 L28,52 L12,52 Z" />
+        </vector>
+    </item>
+</layer-list>
