@@ -12,7 +12,7 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
 
-    <!-- Hero glass card: phone outline with glowing X on the right -->
+    <!-- Hero glass card: phone frame with lock wallpaper on the right -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="168dp"
@@ -21,14 +21,32 @@
         android:clipChildren="true"
         android:clipToOutline="true">
 
-        <ImageView
+        <!-- Phone frame: lock wallpaper inside (home wallpaper, then the
+             X outline, as fallbacks), frame stroke overlaid on top. -->
+        <FrameLayout
             android:layout_width="76dp"
             android:layout_height="152dp"
             android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="16dp"
-            android:contentDescription="@null"
-            android:scaleType="fitCenter"
-            android:src="@drawable/xandroid_about_phone_outline" />
+            android:layout_marginEnd="16dp">
+
+            <ImageView
+                android:id="@+id/xandroid_about_wallpaper"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="4dp"
+                android:background="@drawable/xandroid_about_phone_clip"
+                android:clipToOutline="true"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/xandroid_about_phone_outline" />
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/xandroid_about_phone_frame" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

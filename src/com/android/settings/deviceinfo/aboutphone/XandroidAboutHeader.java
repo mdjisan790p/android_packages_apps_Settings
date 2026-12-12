@@ -17,13 +17,20 @@
 package com.android.settings.deviceinfo.aboutphone;
 
 import android.app.ActivityManager;
+import android.app.WallpaperManager;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Point;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.Rect;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.os.Build;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
 import android.os.StatFs;
 import android.os.SystemProperties;
 import android.provider.Settings;
@@ -32,6 +39,7 @@ import android.util.Log;
 import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.android.settings.R;
@@ -89,7 +97,128 @@ public final class XandroidAboutHeader {
                 ? "Version " + version
                 : Build.DISPLAY;
         setText(root, R.id.xandroid_about_version, versionText);
+        bindWallpaper(context, root);
     }
+
+    // ---- Hero phone-frame wallpaper -------------------------------------
+    // Lock screen wallpaper inside the phone frame; home wallpaper next;
+    // the X outline already in the layout stays if neither is readable
+    // (normal apps may be denied the lock wallpaper file on Android 12).
+
+    private static void bindWallpaper(Context context, View root) {
+        final ImageView view = root.findViewById(R.id.xandroid_about_wallpaper);
+        if (view == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        new Thread(() -> {
+            final Bitmap bitmap = loadWallpaperBitmap(appContext);
+            if (bitmap != null) {
+                view.post(() -> {
+                    view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    view.setImageBitmap(bitmap);
+                });
+            }
+        }, "xandroid-about-wallpaper").start();
+    }
+
+    private static Bitmap loadWallpaperBitmap(Context context) {
+        // Frame is 68x144dp; decode near that size, never full wallpaper.
+        float density = context.getResources().getDisplayMetrics().density;
+        int reqWidth = Math.max(1, Math.round(68 * density));
+        int reqHeight = Math.max(1, Math.round(144 * density));
+        try {
+            WallpaperManager wm = WallpaperManager.getInstance(context);
+            int[] flags = {WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM};
+            for (int flag : flags) {
+                Bitmap bitmap = decodeWallpaperFile(wm, flag, reqWidth, reqHeight);
+                if (bitmap != null) {
+                    return bitmap;
+                }
+            }
+            try {
+                Drawable drawable = wm.getDrawable();
+                if (drawable != null) {
+                    return drawableToBitmap(drawable, reqWidth, reqHeight);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "wallpaper drawable read failed", e);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "wallpaper read failed", e);
+        }
+        return null;
+    }
+
+    private static Bitmap decodeWallpaperFile(WallpaperManager wm, int flag,
+            int reqWidth, int reqHeight) {
+        ParcelFileDescriptor pfd = null;
+        try {
+            pfd = wm.getWallpaperFile(flag);
+            if (pfd == null) {
+                return null;
+            }
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor(), null, bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                return null;
+            }
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = calculateInSampleSize(
+                    bounds.outWidth, bounds.outHeight, reqWidth, reqHeight);
+            return BitmapFactory.decodeFileDescriptor(
+                    pfd.getFileDescriptor(), null, options);
+        } catch (Exception e) {
+            // SecurityException here is expected for the lock wallpaper
+            // from a normal app; caller falls through to the next source.
+            Log.w(TAG, "wallpaper file read failed for flag " + flag, e);
+            return null;
+        } finally {
+            if (pfd != null) {
+                try {
+                    pfd.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    private static int calculateInSampleSize(int width, int height,
+            int reqWidth, int reqHeight) {
+        int sampleSize = 1;
+        while (height / (sampleSize * 2) >= reqHeight
+                && width / (sampleSize * 2) >= reqWidth) {
+            sampleSize *= 2;
+        }
+        return sampleSize;
+    }
+
+    private static Bitmap drawableToBitmap(Drawable drawable, int reqWidth, int reqHeight) {
+        if (drawable instanceof BitmapDrawable) {
+            Bitmap bitmap = ((BitmapDrawable) drawable).getBitmap();
+            if (bitmap != null && !bitmap.isRecycled()) {
+                // Downsample a copy so the full-size wallpaper bitmap is
+                // not kept alive by the small phone frame.
+                float scale = Math.max((float) reqWidth / bitmap.getWidth(),
+                        (float) reqHeight / bitmap.getHeight());
+                if (scale < 1f) {
+                    return Bitmap.createScaledBitmap(bitmap,
+                            Math.max(1, Math.round(bitmap.getWidth() * scale)),
+                            Math.max(1, Math.round(bitmap.getHeight() * scale)), true);
+                }
+                return bitmap;
+            }
+        }
+        int width = Math.max(1, drawable.getIntrinsicWidth());
+        int height = Math.max(1, drawable.getIntrinsicHeight());
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+        drawable.draw(canvas);
+        return bitmap;
+    }
+
 
     private static void bindHardwareTiles(Context context, View root) {
         // Processor: SoC model from the device, with core count.
