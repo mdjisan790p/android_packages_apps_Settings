@@ -52,8 +52,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Binds live device values into the Xandroid About header cards
- * (res/layout/xandroid_about_header.xml). Every value is read from the
+ * Binds live device values into the Xandroid About header
+ * (res/layout/xandroid_about_header.xml): hero banner, spec tile grid,
+ * RAM/storage tiles, software footer. Every value is read from the
  * device at runtime; only the ROM and maintainer names are fixed.
  * Any value that cannot be read hides its row instead of showing a
  * placeholder or a guessed number.
@@ -69,12 +70,12 @@ public final class XandroidAboutHeader {
         if (context == null || root == null) {
             return;
         }
-        bindDeviceCard(context, root);
-        bindHardwareCard(context, root);
-        bindSoftwareCard(context, root);
+        bindHero(context, root);
+        bindHardwareTiles(context, root);
+        bindSoftwareFooter(context, root);
     }
 
-    private static void bindDeviceCard(Context context, View root) {
+    private static void bindHero(Context context, View root) {
         String deviceName = Settings.Global.getString(context.getContentResolver(),
                 Settings.Global.DEVICE_NAME);
         if (TextUtils.isEmpty(deviceName)) {
@@ -85,12 +86,12 @@ public final class XandroidAboutHeader {
 
         String version = SystemProperties.get("ro.xandroid.version", "");
         String versionText = !TextUtils.isEmpty(version)
-                ? "v" + version
+                ? "Version " + version
                 : Build.DISPLAY;
         setText(root, R.id.xandroid_about_version, versionText);
     }
 
-    private static void bindHardwareCard(Context context, View root) {
+    private static void bindHardwareTiles(Context context, View root) {
         // Processor: SoC model from the device, with core count.
         String soc = SystemProperties.get("ro.soc.model", "");
         if (TextUtils.isEmpty(soc) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -125,8 +126,7 @@ public final class XandroidAboutHeader {
         if (batteryMah > 0) {
             setText(root, R.id.xandroid_about_battery_value, batteryMah + " mAh");
         } else {
-            hide(root, R.id.xandroid_about_battery_label);
-            hide(root, R.id.xandroid_about_battery_value);
+            hide(root, R.id.xandroid_about_battery_tile);
         }
 
         // Rear cameras: megapixels from sensor pixel array, largest first.
@@ -134,8 +134,7 @@ public final class XandroidAboutHeader {
         if (!TextUtils.isEmpty(cameraText)) {
             setText(root, R.id.xandroid_about_camera_value, cameraText);
         } else {
-            hide(root, R.id.xandroid_about_camera_label);
-            hide(root, R.id.xandroid_about_camera_value);
+            hide(root, R.id.xandroid_about_camera_tile);
         }
 
         // RAM: total + used bar.
@@ -146,7 +145,8 @@ public final class XandroidAboutHeader {
             if (info.totalMem > 0) {
                 long used = info.totalMem - info.availMem;
                 setText(root, R.id.xandroid_about_ram_value,
-                        context.getString(R.string.xandroid_about_ram,
+                        context.getString(R.string.xandroid_about_ram_value,
+                                Formatter.formatFileSize(context, used),
                                 Formatter.formatFileSize(context, info.totalMem)));
                 setProgress(root, R.id.xandroid_about_ram_bar,
                         (int) (used * 100 / info.totalMem));
@@ -172,7 +172,7 @@ public final class XandroidAboutHeader {
         }
     }
 
-    private static void bindSoftwareCard(Context context, View root) {
+    private static void bindSoftwareFooter(Context context, View root) {
         setText(root, R.id.xandroid_about_security_patch_value,
                 formatSecurityPatch(Build.VERSION.SECURITY_PATCH));
         String kernel = null;

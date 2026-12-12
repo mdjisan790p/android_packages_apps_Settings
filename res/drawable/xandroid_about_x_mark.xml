@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Xandroid X mark, white, used as hero watermark at low alpha. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="220dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,8 L30,8 L50,36 L70,8 L86,8 L58,50 L86,92 L70,92 L50,64 L30,92 L14,92 L42,50 Z" />
+</vector>
