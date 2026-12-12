@@ -76,20 +76,35 @@
                 android:textColor="#D6E6FA"
                 android:textSize="15sp" />
 
-            <TextView
-                android:id="@+id/xandroid_about_version"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="@drawable/xandroid_about_pill_bg"
-                android:maxLines="1"
-                android:paddingStart="13dp"
-                android:paddingEnd="13dp"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/xandroid_about_version"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/xandroid_about_pill_bg"
+                    android:maxLines="1"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- Official build green tick -->
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_xandroid_official_check" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 
