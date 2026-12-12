@@ -168,10 +168,18 @@
         android:fragment="com.crdroid.settings.crDroidSettingsLayout"
         android:icon="@drawable/ic_settings_cogs"
         android:key="top_level_crdroid"
-        android:order="9"
+        android:order="8"
         android:title="@string/crdroid_settings_title"
         android:summary="@string/crdroid_settings_summary"
         settings:controller="com.crdroid.settings.TopLevelSettingsPreferenceController"/>
+
+    <com.android.settings.widget.HomepagePreference
+        android:fragment="com.crdroid.settings.fragments.AdvanceUserSettings"
+        android:icon="@drawable/ic_settings_development"
+        android:key="top_level_advance_user"
+        android:order="9"
+        android:title="@string/advance_user_title"
+        android:summary="@string/advance_user_summary"/>
 
     <com.android.settings.widget.HomepagePreference
         android:fragment="com.android.settings.system.SystemDashboardFragment"
