@@ -6,7 +6,6 @@
     <string name="xandroid_about_processor">Processor</string>
     <string name="xandroid_about_display">Display</string>
     <string name="xandroid_about_battery">Battery</string>
-    <string name="xandroid_about_camera">Camera</string>
     <string name="xandroid_about_maintainer">Maintainer</string>
     <string name="xandroid_about_security_patch">Security update</string>
     <string name="xandroid_about_kernel">Kernel</string>

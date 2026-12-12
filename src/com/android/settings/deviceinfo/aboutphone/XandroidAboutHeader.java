@@ -16,6 +16,7 @@
 
 package com.android.settings.deviceinfo.aboutphone;
 
+import android.animation.ObjectAnimator;
 import android.app.ActivityManager;
 import android.app.WallpaperManager;
 import android.content.Context;
@@ -26,9 +27,6 @@ import android.graphics.Canvas;
 import android.graphics.Point;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.graphics.Rect;
-import android.hardware.camera2.CameraCharacteristics;
-import android.hardware.camera2.CameraManager;
 import android.os.Build;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
@@ -39,6 +37,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -51,15 +50,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.Set;
 
 /**
  * Binds live device values into the Xandroid About header
@@ -260,13 +254,9 @@ public final class XandroidAboutHeader {
             hide(root, R.id.xandroid_about_battery_tile);
         }
 
-        // Rear cameras: megapixels from sensor pixel array, largest first.
-        String cameraText = getRearCameraText(context);
-        if (!TextUtils.isEmpty(cameraText)) {
-            setText(root, R.id.xandroid_about_camera_value, cameraText);
-        } else {
-            hide(root, R.id.xandroid_about_camera_tile);
-        }
+        // Android version tile (also in the software card below).
+        setText(root, R.id.xandroid_about_android_version_tile_value,
+                Build.VERSION.RELEASE);
 
         // RAM: total + used bar.
         ActivityManager am = context.getSystemService(ActivityManager.class);
@@ -354,48 +344,6 @@ public final class XandroidAboutHeader {
         }
     }
 
-    private static String getRearCameraText(Context context) {
-        try {
-            CameraManager cm = context.getSystemService(CameraManager.class);
-            if (cm == null) {
-                return null;
-            }
-            List<Integer> megapixels = new ArrayList<>();
-            for (String id : cm.getCameraIdList()) {
-                CameraCharacteristics chars = cm.getCameraCharacteristics(id);
-                Integer facing = chars.get(CameraCharacteristics.LENS_FACING);
-                if (facing == null || facing != CameraCharacteristics.LENS_FACING_BACK) {
-                    continue;
-                }
-                Rect active = chars.get(
-                        CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
-                if (active == null) {
-                    continue;
-                }
-                long pixels = (long) active.width() * active.height();
-                int mp = (int) Math.round(pixels / 1_000_000.0);
-                if (mp > 0) {
-                    megapixels.add(mp);
-                }
-            }
-            if (megapixels.isEmpty()) {
-                return null;
-            }
-            Collections.sort(megapixels, Collections.reverseOrder());
-            Set<Integer> unique = new LinkedHashSet<>(megapixels);
-            StringBuilder sb = new StringBuilder();
-            for (int mp : unique) {
-                if (sb.length() > 0) {
-                    sb.append('+');
-                }
-                sb.append(mp).append("MP");
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            Log.w(TAG, "camera read failed", e);
-            return null;
-        }
-    }
 
 
     // Marketing names for common SoC codes; unknown codes show as-is.
@@ -548,9 +496,15 @@ public final class XandroidAboutHeader {
         ProgressBar bar = root.findViewById(id);
         if (bar != null) {
             int clamped = Math.max(0, Math.min(100, percent));
-            bar.setProgress(clamped);
+            // Final color by actual percent; fill animates 0 -> percent.
             bar.setProgressTintList(
                     ColorStateList.valueOf(barColorForPercent(clamped)));
+            bar.setProgress(0);
+            ObjectAnimator animator = ObjectAnimator.ofInt(bar, "progress", 0, clamped);
+            animator.setDuration(900);
+            animator.setInterpolator(new DecelerateInterpolator());
+            // Start after attach/layout so the fill is seen on page open.
+            bar.post(animator::start);
         }
     }
 
