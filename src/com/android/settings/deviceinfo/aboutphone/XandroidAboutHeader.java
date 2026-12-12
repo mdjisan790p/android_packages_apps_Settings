@@ -21,6 +21,7 @@ import android.app.WallpaperManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Point;
 import android.graphics.drawable.BitmapDrawable;
@@ -40,6 +41,7 @@ import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.android.settings.R;
@@ -61,8 +63,8 @@ import java.util.Set;
 
 /**
  * Binds live device values into the Xandroid About header
- * (res/layout/xandroid_about_header.xml): hero glass card, spec chips,
- * RAM/storage rings, software card. Every value is read from the
+ * (res/layout/xandroid_about_header.xml): blue hero card, 2x2 spec tiles,
+ * RAM/storage bars, software card. Every value is read from the
  * device at runtime; only the ROM and maintainer names are fixed.
  * Any value that cannot be read hides its row instead of showing a
  * placeholder or a guessed number.
@@ -243,9 +245,7 @@ public final class XandroidAboutHeader {
             }
             if (maxRefresh > 0) {
                 setText(root, R.id.xandroid_about_display_value,
-                        Math.round(maxRefresh) + " Hz");
-                setText(root, R.id.xandroid_about_display_sublabel,
-                        size.x + " x " + size.y);
+                        size.x + " x " + size.y + " @" + Math.round(maxRefresh) + " Hz");
             } else {
                 setText(root, R.id.xandroid_about_display_value,
                         size.x + " x " + size.y);
@@ -275,11 +275,9 @@ public final class XandroidAboutHeader {
             am.getMemoryInfo(info);
             if (info.totalMem > 0) {
                 long used = info.totalMem - info.availMem;
-                setText(root, R.id.xandroid_about_ram_total,
-                        marketedTotalGb(info.totalMem) + " GB");
-                setText(root, R.id.xandroid_about_ram_used,
-                        formatUsedGb(used) + " used");
-                setRing(root, R.id.xandroid_about_ram_ring,
+                setText(root, R.id.xandroid_about_ram_value,
+                        formatUsedOfTotal(used, info.totalMem));
+                setBar(root, R.id.xandroid_about_ram_bar,
                         (int) (used * 100 / info.totalMem));
             }
         }
@@ -291,11 +289,9 @@ public final class XandroidAboutHeader {
             long free = stat.getAvailableBytes();
             if (total > 0) {
                 long used = total - free;
-                setText(root, R.id.xandroid_about_storage_total,
-                        marketedTotalGb(total) + " GB");
-                setText(root, R.id.xandroid_about_storage_used,
-                        formatUsedGb(used) + " used");
-                setRing(root, R.id.xandroid_about_storage_ring,
+                setText(root, R.id.xandroid_about_storage_value,
+                        formatUsedOfTotal(used, total));
+                setBar(root, R.id.xandroid_about_storage_bar,
                         (int) (used * 100 / total));
             }
         } catch (Exception e) {
@@ -458,7 +454,7 @@ public final class XandroidAboutHeader {
     }
 
     // Total rounded to the marketed size (3.99 -> 4, 117 -> 128),
-    // shown in the ring center like the mockup.
+    // shown in the bar value text like the mockup.
     private static int marketedTotalGb(long totalBytes) {
         double totalGb = totalBytes / 1073741824.0;
         int[] marketed = {2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128,
@@ -471,9 +467,23 @@ public final class XandroidAboutHeader {
         return (int) Math.round(totalGb);
     }
 
-    // "2.7 GB" used text under the ring label.
-    private static String formatUsedGb(long usedBytes) {
-        return String.format(Locale.US, "%.1f GB", usedBytes / 1073741824.0);
+// Bar color by used percent: <60 blue, 60-74 yellow,
+    // 75-89 orange, >=90 red.
+    private static int barColorForPercent(int percent) {
+        if (percent >= 90) {
+            return 0xFFE53935;
+        } else if (percent >= 75) {
+            return 0xFFF07D1A;
+        } else if (percent >= 60) {
+            return 0xFFF2C230;
+        }
+        return 0xFF4C8DFF;
+    }
+
+    // "2.6 GB of 4 GB" bar value text.
+    private static String formatUsedOfTotal(long usedBytes, long totalBytes) {
+        return String.format(Locale.US, "%.1f GB of %d GB",
+                usedBytes / 1073741824.0, marketedTotalGb(totalBytes));
     }
 
     // Stock device names are often all-caps ("INFINIX HOT 30i"); title-case
@@ -534,10 +544,13 @@ public final class XandroidAboutHeader {
         }
     }
 
-    private static void setRing(View root, int id, int percent) {
-        XandroidRingView ring = root.findViewById(id);
-        if (ring != null) {
-            ring.setPercent(percent);
+    private static void setBar(View root, int id, int percent) {
+        ProgressBar bar = root.findViewById(id);
+        if (bar != null) {
+            int clamped = Math.max(0, Math.min(100, percent));
+            bar.setProgress(clamped);
+            bar.setProgressTintList(
+                    ColorStateList.valueOf(barColorForPercent(clamped)));
         }
     }
 

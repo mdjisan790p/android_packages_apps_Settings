@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Xandroid About header: variant 4 glass design. Hero glass card with
-     phone outline, spec chips, RAM/storage rings, software card.
-     Theme colors so light/dark/dynamic all work. -->
+<!-- Xandroid About header: FINAL look 1 design. Blue gradient hero with
+     phone frame + lock wallpaper, 2x2 spec tiles, RAM/storage bars,
+     software card. Theme colors so light/dark/dynamic all work. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/xandroid_about_root"
     android:layout_width="match_parent"
@@ -12,22 +12,20 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
 
-    <!-- Hero glass card: phone frame with lock wallpaper on the right -->
+    <!-- Hero: wide blue gradient card, phone frame with lock wallpaper -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="168dp"
+        android:layout_height="180dp"
         android:layout_marginBottom="14dp"
-        android:background="@drawable/xandroid_about_glass_hero_bg"
+        android:background="@drawable/xandroid_about_hero_bg"
         android:clipChildren="true"
         android:clipToOutline="true">
 
-        <!-- Phone frame: lock wallpaper inside (home wallpaper, then the
-             X outline, as fallbacks), frame stroke overlaid on top. -->
         <FrameLayout
-            android:layout_width="76dp"
-            android:layout_height="152dp"
+            android:layout_width="78dp"
+            android:layout_height="156dp"
             android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="16dp">
+            android:layout_marginEnd="18dp">
 
             <ImageView
                 android:id="@+id/xandroid_about_wallpaper"
@@ -51,10 +49,10 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginEnd="100dp"
+            android:layout_marginEnd="104dp"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingStart="22dp"
+            android:paddingStart="24dp"
             android:paddingTop="16dp"
             android:paddingBottom="16dp">
 
@@ -65,28 +63,28 @@
                 android:maxLines="1"
                 android:text="@string/xandroid_about_title"
                 android:textColor="#FFFFFF"
-                android:textSize="36sp"
+                android:textSize="38sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/xandroid_about_device_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#DCE6F7"
-                android:textSize="14sp" />
+                android:textColor="#D6E6FA"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/xandroid_about_version"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/xandroid_about_pill_bg"
                 android:maxLines="1"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp"
                 android:paddingTop="5dp"
                 android:paddingBottom="5dp"
                 android:textColor="#FFFFFF"
@@ -95,23 +93,25 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Spec chips -->
+    <!-- Spec tiles 2x2 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="92dp"
-        android:layout_marginBottom="14dp"
+        android:layout_height="106dp"
+        android:layout_marginBottom="12dp"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/xandroid_about_glass_chip_bg"
-            android:gravity="center"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/xandroid_about_tile_bg"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingTop="12dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -121,33 +121,40 @@
                 android:tint="?android:attr/colorAccent" />
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:maxLines="1"
+                android:text="@string/xandroid_about_processor"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/xandroid_about_processor_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:autoSizeMaxTextSize="14sp"
-                android:autoSizeMinTextSize="10sp"
+                android:layout_marginTop="2dp"
+                android:autoSizeMaxTextSize="19sp"
+                android:autoSizeMinTextSize="12sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="14sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/xandroid_about_glass_chip_bg"
-            android:gravity="center"
+            android:background="@drawable/xandroid_about_tile_bg"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingTop="12dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -157,42 +164,50 @@
                 android:tint="?android:attr/colorAccent" />
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:maxLines="1"
+                android:text="@string/xandroid_about_display"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/xandroid_about_display_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:autoSizeMaxTextSize="14sp"
-                android:autoSizeMinTextSize="10sp"
+                android:layout_marginTop="2dp"
+                android:autoSizeMaxTextSize="19sp"
+                android:autoSizeMinTextSize="12sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="14sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
-            <TextView
-                android:id="@+id/xandroid_about_display_sublabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="10sp" />
         </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="106dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/xandroid_about_battery_tile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/xandroid_about_glass_chip_bg"
-            android:gravity="center"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/xandroid_about_tile_bg"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingTop="12dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -202,33 +217,41 @@
                 android:tint="?android:attr/colorAccent" />
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:maxLines="1"
+                android:text="@string/xandroid_about_battery"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/xandroid_about_battery_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:autoSizeMaxTextSize="14sp"
-                android:autoSizeMinTextSize="10sp"
+                android:layout_marginTop="2dp"
+                android:autoSizeMaxTextSize="19sp"
+                android:autoSizeMinTextSize="12sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="14sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
         <LinearLayout
             android:id="@+id/xandroid_about_camera_tile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/xandroid_about_glass_chip_bg"
-            android:gravity="center"
+            android:background="@drawable/xandroid_about_tile_bg"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingTop="12dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -238,162 +261,172 @@
                 android:tint="?android:attr/colorAccent" />
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:maxLines="1"
+                android:text="@string/xandroid_about_camera"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/xandroid_about_camera_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:autoSizeMaxTextSize="14sp"
-                android:autoSizeMinTextSize="10sp"
+                android:layout_marginTop="2dp"
+                android:autoSizeMaxTextSize="19sp"
+                android:autoSizeMinTextSize="12sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="14sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- RAM / Storage rings -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="10dp"
-            android:background="@drawable/xandroid_about_glass_card_bg"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="18dp"
-            android:paddingBottom="16dp">
-
-            <FrameLayout
-                android:layout_width="104dp"
-                android:layout_height="104dp">
-
-                <com.android.settings.deviceinfo.aboutphone.XandroidRingView
-                    android:id="@+id/xandroid_about_ram_ring"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-
-                <TextView
-                    android:id="@+id/xandroid_about_ram_total"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:maxLines="1"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/xandroid_about_ram"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/xandroid_about_ram_used"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/xandroid_about_glass_card_bg"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="18dp"
-            android:paddingBottom="16dp">
-
-            <FrameLayout
-                android:layout_width="104dp"
-                android:layout_height="104dp">
-
-                <com.android.settings.deviceinfo.aboutphone.XandroidRingView
-                    android:id="@+id/xandroid_about_storage_ring"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-
-                <TextView
-                    android:id="@+id/xandroid_about_storage_total"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:maxLines="1"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/xandroid_about_storage_label"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/xandroid_about_storage_used"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        android:letterSpacing="0.18"
-        android:text="@string/xandroid_about_software"
-        android:textAllCaps="true"
-        android:textColor="?android:attr/colorAccent"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <!-- Software glass card -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/xandroid_about_glass_card_bg"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/xandroid_about_tile_bg"
         android:orientation="vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="15dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_xandroid_memory"
+                android:tint="?android:attr/colorAccent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:text="@string/xandroid_about_ram"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/xandroid_about_ram_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/xandroid_about_ram_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="11dp"
+            android:layout_marginTop="12dp"
+            android:max="100"
+            android:progressDrawable="@drawable/xandroid_about_bar_progress" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/xandroid_about_tile_bg"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="15dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_xandroid_storage"
+                android:tint="?android:attr/colorAccent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:text="@string/xandroid_about_storage_label"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/xandroid_about_storage_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/xandroid_about_storage_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="11dp"
+            android:layout_marginTop="12dp"
+            android:max="100"
+            android:progressDrawable="@drawable/xandroid_about_bar_progress" />
+    </LinearLayout>
+    <!-- Software card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/xandroid_about_tile_bg"
+        android:orientation="vertical"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:letterSpacing="0.25"
+            android:paddingTop="10dp"
+            android:paddingBottom="4dp"
+            android:text="@string/xandroid_about_software"
+            android:textAllCaps="true"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="13dp"
-                android:paddingBottom="13dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_xandroid_person"
                     android:tint="?android:attr/colorAccent" />
@@ -402,51 +435,47 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/xandroid_about_label_pill_bg"
                     android:maxLines="1"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
                     android:text="@string/xandroid_about_maintainer"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="13sp" />
+                    android:textSize="15sp" />
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMaxTextSize="15sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeStepGranularity="1sp"
                     android:autoSizeTextType="uniform"
                     android:ellipsize="end"
                     android:gravity="end"
                     android:maxLines="1"
-                android:text="@string/xandroid_about_maintainer_name"
+                    android:text="@string/xandroid_about_maintainer_name"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginStart="46dp"
-                android:background="#33808080" />
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+                android:background="#26808080" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="13dp"
-                android:paddingBottom="13dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_xandroid_android"
                     android:tint="?android:attr/colorAccent" />
@@ -455,23 +484,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/xandroid_about_label_pill_bg"
                     android:maxLines="1"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
                     android:text="@string/xandroid_about_android_version"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="13sp" />
+                    android:textSize="15sp" />
 
                 <TextView
-                android:id="@+id/xandroid_about_android_version_value"
+                    android:id="@+id/xandroid_about_android_version_value"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMaxTextSize="15sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeStepGranularity="1sp"
                     android:autoSizeTextType="uniform"
@@ -479,27 +503,28 @@
                     android:gravity="end"
                     android:maxLines="1"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginStart="46dp"
-                android:background="#33808080" />
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+                android:background="#26808080" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="13dp"
-                android:paddingBottom="13dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_xandroid_terminal"
                     android:tint="?android:attr/colorAccent" />
@@ -508,23 +533,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/xandroid_about_label_pill_bg"
                     android:maxLines="1"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
                     android:text="@string/xandroid_about_build_number"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="13sp" />
+                    android:textSize="15sp" />
 
                 <TextView
-                android:id="@+id/xandroid_about_build_number_value"
+                    android:id="@+id/xandroid_about_build_number_value"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMaxTextSize="15sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeStepGranularity="1sp"
                     android:autoSizeTextType="uniform"
@@ -532,27 +552,28 @@
                     android:gravity="end"
                     android:maxLines="1"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginStart="46dp"
-                android:background="#33808080" />
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+                android:background="#26808080" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="13dp"
-                android:paddingBottom="13dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_xandroid_shield"
                     android:tint="?android:attr/colorAccent" />
@@ -561,23 +582,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/xandroid_about_label_pill_bg"
                     android:maxLines="1"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
                     android:text="@string/xandroid_about_security_patch"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="13sp" />
+                    android:textSize="15sp" />
 
                 <TextView
-                android:id="@+id/xandroid_about_security_patch_value"
+                    android:id="@+id/xandroid_about_security_patch_value"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMaxTextSize="15sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeStepGranularity="1sp"
                     android:autoSizeTextType="uniform"
@@ -585,27 +601,28 @@
                     android:gravity="end"
                     android:maxLines="1"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginStart="46dp"
-                android:background="#33808080" />
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+                android:background="#26808080" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="13dp"
-                android:paddingBottom="13dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_xandroid_cpu"
                     android:tint="?android:attr/colorAccent" />
@@ -614,23 +631,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/xandroid_about_label_pill_bg"
                     android:maxLines="1"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
                     android:text="@string/xandroid_about_kernel"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="13sp" />
+                    android:textSize="15sp" />
 
                 <TextView
-                android:id="@+id/xandroid_about_kernel_value"
+                    android:id="@+id/xandroid_about_kernel_value"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMaxTextSize="15sp"
                     android:autoSizeMinTextSize="10sp"
                     android:autoSizeStepGranularity="1sp"
                     android:autoSizeTextType="uniform"
@@ -638,7 +650,7 @@
                     android:gravity="end"
                     android:maxLines="1"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
     </LinearLayout>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Xandroid hero banner: deep indigo to accent gradient, large corners. -->
+<!-- Xandroid hero: wide bright blue gradient (look 1 final). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
-        android:angle="315"
-        android:centerColor="#2E3A9E"
-        android:endColor="?android:attr/colorAccent"
-        android:startColor="#16206B"
+        android:angle="0"
+        android:centerColor="#2B7CD3"
+        android:endColor="#6EC1E8"
+        android:startColor="#1555C0"
         android:type="linear" />
-    <corners android:radius="32dp" />
+    <corners android:radius="28dp" />
 </shape>
