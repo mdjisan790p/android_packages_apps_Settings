@@ -1,6 +1,6 @@
 <resources>
     <string name="xandroid_about_title" translatable="false">Xandroid</string>
-    <string name="xandroid_about_maintainer_name" translatable="false">Mr. Inosuke &amp; Miku</string>
+    <string name="xandroid_about_maintainer_name" translatable="false">Mr. Inosuke &amp; Anu</string>
     <string name="xandroid_about_hardware">Hardware</string>
     <string name="xandroid_about_software">Software</string>
     <string name="xandroid_about_processor">Processor</string>
