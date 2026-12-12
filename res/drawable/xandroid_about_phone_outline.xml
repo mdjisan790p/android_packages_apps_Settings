@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phone outline with glowing X, hero right side. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="76dp"
+    android:height="152dp"
+    android:viewportWidth="76"
+    android:viewportHeight="152">
+    <!-- soft glow copy -->
+    <path
+        android:pathData="M14,4 L62,4 Q72,4 72,14 L72,138 Q72,148 62,148 L14,148 Q4,148 4,138 L4,14 Q4,4 14,4 Z"
+        android:strokeColor="#334C8DFF"
+        android:strokeWidth="5"
+        android:fillColor="#0D4C8DFF" />
+    <path
+        android:pathData="M14,4 L62,4 Q72,4 72,14 L72,138 Q72,148 62,148 L14,148 Q4,148 4,138 L4,14 Q4,4 14,4 Z"
+        android:strokeColor="#8FBCFF"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000" />
+    <!-- speaker / camera dot -->
+    <path
+        android:pathData="M38,12 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
+        android:fillColor="#8FBCFF" />
+    <!-- X glow + core -->
+    <path
+        android:pathData="M22,56 L54,96 M54,56 L22,96"
+        android:strokeColor="#404C8DFF"
+        android:strokeWidth="9"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M22,56 L54,96 M54,56 L22,96"
+        android:strokeColor="#A8CCFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+</vector>

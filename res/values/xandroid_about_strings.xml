@@ -12,4 +12,6 @@
     <string name="xandroid_about_kernel">Kernel</string>
     <string name="xandroid_about_ram">RAM</string>
     <string name="xandroid_about_storage_label">Storage</string>
-    </resources>
+        <string name="xandroid_about_android_version">Android version</string>
+    <string name="xandroid_about_build_number">Build number</string>
+</resources>

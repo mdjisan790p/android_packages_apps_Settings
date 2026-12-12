@@ -32,7 +32,6 @@ import android.util.Log;
 import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.android.settings.R;
@@ -54,8 +53,8 @@ import java.util.Set;
 
 /**
  * Binds live device values into the Xandroid About header
- * (res/layout/xandroid_about_header.xml): hero banner, spec tile grid,
- * RAM/storage tiles, software footer. Every value is read from the
+ * (res/layout/xandroid_about_header.xml): hero glass card, spec chips,
+ * RAM/storage rings, software card. Every value is read from the
  * device at runtime; only the ROM and maintainer names are fixed.
  * Any value that cannot be read hides its row instead of showing a
  * placeholder or a guessed number.
@@ -113,11 +112,15 @@ public final class XandroidAboutHeader {
             for (Display.Mode mode : display.getSupportedModes()) {
                 maxRefresh = Math.max(maxRefresh, mode.getRefreshRate());
             }
-            String displayText = size.x + " x " + size.y;
             if (maxRefresh > 0) {
-                displayText += " " + Math.round(maxRefresh) + " Hz";
+                setText(root, R.id.xandroid_about_display_value,
+                        Math.round(maxRefresh) + " Hz");
+                setText(root, R.id.xandroid_about_display_sublabel,
+                        size.x + " x " + size.y);
+            } else {
+                setText(root, R.id.xandroid_about_display_value,
+                        size.x + " x " + size.y);
             }
-            setText(root, R.id.xandroid_about_display_value, displayText);
         }
 
         // Battery capacity from the vendor power profile; hide if unknown.
@@ -143,9 +146,11 @@ public final class XandroidAboutHeader {
             am.getMemoryInfo(info);
             if (info.totalMem > 0) {
                 long used = info.totalMem - info.availMem;
-                setText(root, R.id.xandroid_about_ram_value,
-                        formatUsedOfTotal(used, info.totalMem));
-                setProgress(root, R.id.xandroid_about_ram_bar,
+                setText(root, R.id.xandroid_about_ram_total,
+                        marketedTotalGb(info.totalMem) + " GB");
+                setText(root, R.id.xandroid_about_ram_used,
+                        formatUsedGb(used) + " used");
+                setRing(root, R.id.xandroid_about_ram_ring,
                         (int) (used * 100 / info.totalMem));
             }
         }
@@ -157,9 +162,11 @@ public final class XandroidAboutHeader {
             long free = stat.getAvailableBytes();
             if (total > 0) {
                 long used = total - free;
-                setText(root, R.id.xandroid_about_storage_value,
-                        formatUsedOfTotal(used, total));
-                setProgress(root, R.id.xandroid_about_storage_bar,
+                setText(root, R.id.xandroid_about_storage_total,
+                        marketedTotalGb(total) + " GB");
+                setText(root, R.id.xandroid_about_storage_used,
+                        formatUsedGb(used) + " used");
+                setRing(root, R.id.xandroid_about_storage_ring,
                         (int) (used * 100 / total));
             }
         } catch (Exception e) {
@@ -168,6 +175,13 @@ public final class XandroidAboutHeader {
     }
 
     private static void bindSoftwareFooter(Context context, View root) {
+        setText(root, R.id.xandroid_about_android_version_value,
+                Build.VERSION.RELEASE);
+        String buildNumber = SystemProperties.get("ro.build.display.id", "");
+        if (TextUtils.isEmpty(buildNumber)) {
+            buildNumber = Build.DISPLAY;
+        }
+        setText(root, R.id.xandroid_about_build_number_value, buildNumber);
         setText(root, R.id.xandroid_about_security_patch_value,
                 formatSecurityPatch(Build.VERSION.SECURITY_PATCH));
         String kernel = null;
@@ -314,21 +328,23 @@ public final class XandroidAboutHeader {
         }
     }
 
-    // "2.8 GB of 4 GB": used with one decimal, total rounded up to the
-    // marketed size (3.99 -> 4, 117 -> 128) like the mockup.
-    private static String formatUsedOfTotal(long usedBytes, long totalBytes) {
-        double usedGb = usedBytes / 1073741824.0;
+    // Total rounded to the marketed size (3.99 -> 4, 117 -> 128),
+    // shown in the ring center like the mockup.
+    private static int marketedTotalGb(long totalBytes) {
         double totalGb = totalBytes / 1073741824.0;
         int[] marketed = {2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128,
                 192, 256, 384, 512, 1024};
-        int total = (int) Math.round(totalGb);
         for (int size : marketed) {
             if (totalGb >= size * 0.85 && totalGb <= size * 1.02) {
-                total = size;
-                break;
+                return size;
             }
         }
-        return String.format(Locale.US, "%.1f GB of %d GB", usedGb, total);
+        return (int) Math.round(totalGb);
+    }
+
+    // "2.7 GB" used text under the ring label.
+    private static String formatUsedGb(long usedBytes) {
+        return String.format(Locale.US, "%.1f GB", usedBytes / 1073741824.0);
     }
 
     // Stock device names are often all-caps ("INFINIX HOT 30i"); title-case
@@ -389,10 +405,10 @@ public final class XandroidAboutHeader {
         }
     }
 
-    private static void setProgress(View root, int id, int percent) {
-        ProgressBar bar = root.findViewById(id);
-        if (bar != null) {
-            bar.setProgress(Math.max(0, Math.min(100, percent)));
+    private static void setRing(View root, int id, int percent) {
+        XandroidRingView ring = root.findViewById(id);
+        if (ring != null) {
+            ring.setPercent(percent);
         }
     }
 
