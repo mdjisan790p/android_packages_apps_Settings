@@ -48,6 +48,8 @@ import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Set;
 
 /**
@@ -81,7 +83,7 @@ public final class XandroidAboutHeader {
             deviceName = Build.MODEL;
         }
         setText(root, R.id.xandroid_about_device_name,
-                prettyDeviceName(deviceName) + " \u00b7 " + Build.DEVICE);
+                prettyDeviceName(deviceName) + " \u00b7 " + prettyCodename(Build.DEVICE));
 
         String version = SystemProperties.get("ro.xandroid.version", "");
         String versionText = !TextUtils.isEmpty(version)
@@ -177,7 +179,8 @@ public final class XandroidAboutHeader {
         if (TextUtils.isEmpty(kernel)) {
             kernel = System.getProperty("os.version", "");
         }
-        setText(root, R.id.xandroid_about_kernel_value, kernel);
+        setText(root, R.id.xandroid_about_kernel_value,
+                shortenKernelVersion(kernel));
     }
 
     private static String formatSecurityPatch(String patch) {
@@ -329,9 +332,10 @@ public final class XandroidAboutHeader {
     }
 
     // Stock device names are often all-caps ("INFINIX HOT 30i"); title-case
-    // those for the hero. Mixed-case user names are left untouched.
+    // all-caps words for the hero. Mixed/alphanumeric words ("30i") and
+    // user-chosen mixed-case names are left untouched.
     private static String prettyDeviceName(String name) {
-        if (TextUtils.isEmpty(name) || !name.equals(name.toUpperCase(Locale.US))) {
+        if (TextUtils.isEmpty(name)) {
             return name;
         }
         StringBuilder sb = new StringBuilder();
@@ -347,6 +351,35 @@ public final class XandroidAboutHeader {
             }
         }
         return sb.toString();
+    }
+
+    // Build.DEVICE may repeat the brand ("Infinix-X669C"); show only the
+    // codename part ("X669C") when the prefix duplicates the brand.
+    private static String prettyCodename(String device) {
+        if (TextUtils.isEmpty(device)) {
+            return "";
+        }
+        int dash = device.indexOf('-');
+        if (dash > 0 && dash < device.length() - 1) {
+            String prefix = device.substring(0, dash);
+            if (prefix.equalsIgnoreCase(Build.BRAND)
+                    || prefix.equalsIgnoreCase(Build.MANUFACTURER)) {
+                return device.substring(dash + 1);
+            }
+        }
+        return device;
+    }
+
+    private static final Pattern KERNEL_VERSION_PATTERN =
+            Pattern.compile("^(\\d+\\.\\d+\\.\\d+)");
+
+    // "4.19.191-00599-ga938e9a36bef-dirty" -> "4.19.191"
+    private static String shortenKernelVersion(String kernel) {
+        if (TextUtils.isEmpty(kernel)) {
+            return "";
+        }
+        Matcher matcher = KERNEL_VERSION_PATTERN.matcher(kernel.trim());
+        return matcher.find() ? matcher.group(1) : kernel.trim();
     }
 
     private static void setText(View root, int id, String text) {
