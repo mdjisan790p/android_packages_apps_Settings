@@ -9,12 +9,12 @@
     <path
         android:pathData="M14,4 L62,4 Q72,4 72,14 L72,138 Q72,148 62,148 L14,148 Q4,148 4,138 L4,14 Q4,4 14,4 Z"
         android:strokeColor="#000000"
-        android:strokeWidth="5"
+        android:strokeWidth="3"
         android:fillColor="#00000000" />
     <path
         android:pathData="M14,4 L62,4 Q72,4 72,14 L72,138 Q72,148 62,148 L14,148 Q4,148 4,138 L4,14 Q4,4 14,4 Z"
         android:strokeColor="#000000"
-        android:strokeWidth="1.6"
+        android:strokeWidth="1"
         android:fillColor="#00000000" />
     <path
         android:pathData="M38,12 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
