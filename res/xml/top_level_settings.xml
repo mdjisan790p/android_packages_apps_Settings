@@ -164,6 +164,19 @@
         settings:highlightableMenuKey="@string/menu_key_accounts"
         settings:controller="com.android.settings.accounts.TopLevelAccountEntryPreferenceController"/>
 
+<!-- Xandroid: Digital Wellbeing (Google app, supplied by GApps) -->
+    <com.android.settings.widget.HomepagePreference
+        android:icon="@drawable/ic_settings_digital_wellbeing"
+        android:key="digital_wellbeing_settings"
+        android:order="-5"
+        android:title="Digital Wellbeing"
+        android:summary="Screen time, app timers, Focus mode">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="com.google.android.apps.wellbeing">
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+    </com.android.settings.widget.HomepagePreference>
+
     <com.android.settings.widget.HomepagePreference
         android:fragment="com.crdroid.settings.crDroidSettingsLayout"
         android:icon="@drawable/ic_settings_cogs"
