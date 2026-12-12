@@ -194,11 +194,20 @@
         android:title="@string/advance_user_title"
         android:summary="@string/advance_user_summary"/>
 
+    <!-- Xandroid: Extra features, right after Advance user -->
+    <com.android.settings.widget.HomepagePreference
+        android:fragment="com.crdroid.settings.fragments.ExtraFeaturesSettings"
+        android:icon="@drawable/ic_settings_extra_features"
+        android:key="top_level_extra_features"
+        android:order="10"
+        android:title="@string/extra_features_title"
+        android:summary="@string/extra_features_summary"/>
+
     <com.android.settings.widget.HomepagePreference
         android:fragment="com.android.settings.system.SystemDashboardFragment"
         android:icon="@drawable/ic_settings_system_dashboard_white"
         android:key="top_level_system"
-        android:order="10"
+        android:order="11"
         android:title="@string/header_category_system"
         android:summary="@string/system_dashboard_summary"
         settings:highlightableMenuKey="@string/menu_key_system"/>
