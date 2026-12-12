@@ -11,7 +11,5 @@
     <string name="xandroid_about_security_patch">Android security update</string>
     <string name="xandroid_about_kernel">Kernel</string>
     <string name="xandroid_about_ram">RAM</string>
-    <string name="xandroid_about_ram_value">%1$s of %2$s used</string>
     <string name="xandroid_about_storage_label">Storage</string>
-    <string name="xandroid_about_storage">%1$s of %2$s used</string>
-</resources>
+    </resources>

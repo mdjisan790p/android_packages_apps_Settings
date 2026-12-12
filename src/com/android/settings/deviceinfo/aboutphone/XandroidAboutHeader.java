@@ -28,7 +28,6 @@ import android.os.StatFs;
 import android.os.SystemProperties;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.text.format.Formatter;
 import android.util.Log;
 import android.view.Display;
 import android.view.View;
@@ -81,8 +80,8 @@ public final class XandroidAboutHeader {
         if (TextUtils.isEmpty(deviceName)) {
             deviceName = Build.MODEL;
         }
-        setText(root, R.id.xandroid_about_device_name, deviceName);
-        setText(root, R.id.xandroid_about_codename, "(" + Build.DEVICE + ")");
+        setText(root, R.id.xandroid_about_device_name,
+                prettyDeviceName(deviceName) + " \u00b7 " + Build.DEVICE);
 
         String version = SystemProperties.get("ro.xandroid.version", "");
         String versionText = !TextUtils.isEmpty(version)
@@ -100,9 +99,7 @@ public final class XandroidAboutHeader {
         if (TextUtils.isEmpty(soc)) {
             soc = Build.HARDWARE;
         }
-        int cores = Runtime.getRuntime().availableProcessors();
-        setText(root, R.id.xandroid_about_processor_value,
-                soc + " (" + cores + " cores)");
+        setText(root, R.id.xandroid_about_processor_value, socMarketingName(soc));
 
         // Display: real resolution + highest supported refresh rate.
         WindowManager wm = context.getSystemService(WindowManager.class);
@@ -116,7 +113,7 @@ public final class XandroidAboutHeader {
             }
             String displayText = size.x + " x " + size.y;
             if (maxRefresh > 0) {
-                displayText += ", " + Math.round(maxRefresh) + " Hz";
+                displayText += " " + Math.round(maxRefresh) + " Hz";
             }
             setText(root, R.id.xandroid_about_display_value, displayText);
         }
@@ -145,9 +142,7 @@ public final class XandroidAboutHeader {
             if (info.totalMem > 0) {
                 long used = info.totalMem - info.availMem;
                 setText(root, R.id.xandroid_about_ram_value,
-                        context.getString(R.string.xandroid_about_ram_value,
-                                Formatter.formatFileSize(context, used),
-                                Formatter.formatFileSize(context, info.totalMem)));
+                        formatUsedOfTotal(used, info.totalMem));
                 setProgress(root, R.id.xandroid_about_ram_bar,
                         (int) (used * 100 / info.totalMem));
             }
@@ -161,9 +156,7 @@ public final class XandroidAboutHeader {
             if (total > 0) {
                 long used = total - free;
                 setText(root, R.id.xandroid_about_storage_value,
-                        context.getString(R.string.xandroid_about_storage,
-                                Formatter.formatFileSize(context, used),
-                                Formatter.formatFileSize(context, total)));
+                        formatUsedOfTotal(used, total));
                 setProgress(root, R.id.xandroid_about_storage_bar,
                         (int) (used * 100 / total));
             }
@@ -260,6 +253,100 @@ public final class XandroidAboutHeader {
             Log.w(TAG, "camera read failed", e);
             return null;
         }
+    }
+
+
+    // Marketing names for common SoC codes; unknown codes show as-is.
+    private static String socMarketingName(String soc) {
+        if (TextUtils.isEmpty(soc)) {
+            return soc;
+        }
+        String code = soc.trim().toUpperCase(Locale.US).split("\\s+")[0];
+        switch (code) {
+            case "MT6765":
+            case "MT6765H":
+                return "Helio G37";
+            case "MT6761":
+                return "Helio A22";
+            case "MT6762":
+                return "Helio P22";
+            case "MT6768":
+                return "Helio G85";
+            case "MT6769":
+                return "Helio G80";
+            case "MT6781":
+                return "Helio G96";
+            case "MT6785":
+                return "Helio G90T";
+            case "MT6833":
+                return "Dimensity 700";
+            case "MT6877":
+                return "Dimensity 900";
+            case "MT6893":
+                return "Dimensity 1200";
+            case "MT6983":
+                return "Dimensity 9000";
+            case "SM6125":
+                return "Snapdragon 665";
+            case "SM6225":
+                return "Snapdragon 680";
+            case "SM6375":
+                return "Snapdragon 695";
+            case "SM7325":
+                return "Snapdragon 778G";
+            case "SM8350":
+                return "Snapdragon 888";
+            case "SM8450":
+                return "Snapdragon 8 Gen 1";
+            case "SM8550":
+                return "Snapdragon 8 Gen 2";
+            case "SM8650":
+                return "Snapdragon 8 Gen 3";
+            case "SDM660":
+                return "Snapdragon 660";
+            case "SDM845":
+                return "Snapdragon 845";
+            default:
+                return soc.trim();
+        }
+    }
+
+    // "2.8 GB of 4 GB": used with one decimal, total rounded up to the
+    // marketed size (3.99 -> 4, 117 -> 128) like the mockup.
+    private static String formatUsedOfTotal(long usedBytes, long totalBytes) {
+        double usedGb = usedBytes / 1073741824.0;
+        double totalGb = totalBytes / 1073741824.0;
+        int[] marketed = {2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128,
+                192, 256, 384, 512, 1024};
+        int total = (int) Math.round(totalGb);
+        for (int size : marketed) {
+            if (totalGb >= size * 0.85 && totalGb <= size * 1.02) {
+                total = size;
+                break;
+            }
+        }
+        return String.format(Locale.US, "%.1f GB of %d GB", usedGb, total);
+    }
+
+    // Stock device names are often all-caps ("INFINIX HOT 30i"); title-case
+    // those for the hero. Mixed-case user names are left untouched.
+    private static String prettyDeviceName(String name) {
+        if (TextUtils.isEmpty(name) || !name.equals(name.toUpperCase(Locale.US))) {
+            return name;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String word : name.trim().split("\\s+")) {
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            if (word.length() > 1 && word.matches("[A-Z]+")) {
+                sb.append(word.charAt(0))
+                        .append(word.substring(1).toLowerCase(Locale.US));
+            } else {
+                sb.append(word);
+            }
+        }
+        return sb.toString();
     }
 
     private static void setText(View root, int id, String text) {
